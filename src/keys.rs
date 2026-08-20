@@ -54,6 +54,7 @@ impl Mapper {
         }
 
         let ctrl = key.modifiers.contains(KeyModifiers::CONTROL);
+        let shift = key.modifiers.contains(KeyModifiers::SHIFT);
 
         match key.code {
             KeyCode::Esc => {
@@ -79,12 +80,15 @@ impl Mapper {
                 self.reset();
                 return Some(Action::PrevPane);
             }
+            KeyCode::Up if shift => return Some(self.move_action(Motion::PageUp)),
+            KeyCode::Down if shift => return Some(self.move_action(Motion::PageDown)),
             KeyCode::Up => return Some(self.move_action(Motion::Up)),
             KeyCode::Down => return Some(self.move_action(Motion::Down)),
             KeyCode::Left => return Some(self.move_action(Motion::Left)),
             KeyCode::Right => return Some(self.move_action(Motion::Right)),
             KeyCode::PageUp => return Some(self.move_action(Motion::PageUp)),
             KeyCode::PageDown => return Some(self.move_action(Motion::PageDown)),
+            KeyCode::Char(' ') if !shift => return Some(self.move_action(Motion::PageDown)),
             KeyCode::Home if ctrl => return Some(self.move_action(Motion::Top)),
             KeyCode::End if ctrl => return Some(self.move_action(Motion::Bottom)),
             KeyCode::Home => return Some(self.move_action(Motion::LineStart)),
@@ -114,6 +118,14 @@ impl Mapper {
             }
             self.push_digit(c);
             return None;
+        }
+
+        if shift {
+            match c.to_ascii_lowercase() {
+                'j' => return Some(self.move_action(Motion::PageDown)),
+                'k' => return Some(self.move_action(Motion::PageUp)),
+                _ => {}
+            }
         }
 
         self.handle_vim_char(c)
@@ -164,6 +176,8 @@ impl Mapper {
             'j' => Some(self.move_action(Motion::Down)),
             'k' => Some(self.move_action(Motion::Up)),
             'l' => Some(self.move_action(Motion::Right)),
+            'J' => Some(self.move_action(Motion::PageDown)),
+            'K' => Some(self.move_action(Motion::PageUp)),
             'w' => Some(self.move_action(Motion::WordFwd)),
             'b' => Some(self.move_action(Motion::WordBack)),
             'e' => Some(self.move_action(Motion::WordEnd)),
@@ -297,6 +311,97 @@ mod tests {
             Some(Action::Move {
                 motion: Motion::Down,
                 count: Some(10)
+            })
+        );
+    }
+
+    #[test]
+    fn space_pages_down_but_shift_space_does_nothing() {
+        let mut mapper = Mapper::default();
+        assert_eq!(
+            mapper.handle_key(press(KeyCode::Char(' '))),
+            Some(Action::Move {
+                motion: Motion::PageDown,
+                count: None
+            })
+        );
+        assert_eq!(
+            mapper.handle_key(KeyEvent::new(KeyCode::Char(' '), KeyModifiers::SHIFT)),
+            None
+        );
+    }
+
+    #[test]
+    fn shift_arrows_and_jk_page() {
+        let mut mapper = Mapper::default();
+        assert_eq!(
+            mapper.handle_key(KeyEvent::new(KeyCode::Up, KeyModifiers::SHIFT)),
+            Some(Action::Move {
+                motion: Motion::PageUp,
+                count: None
+            })
+        );
+        assert_eq!(
+            mapper.handle_key(KeyEvent::new(KeyCode::Down, KeyModifiers::SHIFT)),
+            Some(Action::Move {
+                motion: Motion::PageDown,
+                count: None
+            })
+        );
+        assert_eq!(
+            mapper.handle_key(press(KeyCode::Up)),
+            Some(Action::Move {
+                motion: Motion::Up,
+                count: None
+            })
+        );
+        assert_eq!(
+            mapper.handle_key(press(KeyCode::Down)),
+            Some(Action::Move {
+                motion: Motion::Down,
+                count: None
+            })
+        );
+        assert_eq!(
+            mapper.handle_key(press_char('J')),
+            Some(Action::Move {
+                motion: Motion::PageDown,
+                count: None
+            })
+        );
+        assert_eq!(
+            mapper.handle_key(KeyEvent::new(KeyCode::Char('j'), KeyModifiers::SHIFT)),
+            Some(Action::Move {
+                motion: Motion::PageDown,
+                count: None
+            })
+        );
+        assert_eq!(
+            mapper.handle_key(press_char('K')),
+            Some(Action::Move {
+                motion: Motion::PageUp,
+                count: None
+            })
+        );
+        assert_eq!(
+            mapper.handle_key(KeyEvent::new(KeyCode::Char('k'), KeyModifiers::SHIFT)),
+            Some(Action::Move {
+                motion: Motion::PageUp,
+                count: None
+            })
+        );
+        assert_eq!(
+            mapper.handle_key(press_char('j')),
+            Some(Action::Move {
+                motion: Motion::Down,
+                count: None
+            })
+        );
+        assert_eq!(
+            mapper.handle_key(press_char('k')),
+            Some(Action::Move {
+                motion: Motion::Up,
+                count: None
             })
         );
     }

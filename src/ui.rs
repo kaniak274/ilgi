@@ -215,7 +215,7 @@ fn render_footer(frame: &mut Frame<'_>, app: &App, area: Rect) {
         Focus::Old => "old",
         Focus::New => "new",
     };
-    let help = " j/k or arrows  Tab panes  ]c hunk  q/Esc quit ";
+    let help = " j/k or arrows  Shift+Up/Down page  Tab panes  ]c hunk  q/Esc quit ";
     let left = format!(" {name}  +{plus} -{minus}  {pane} ");
     let style = Style::default().bg(Color::Rgb(24, 28, 36)).fg(Color::Gray);
     let line = Line::from(vec![

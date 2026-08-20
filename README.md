@@ -48,7 +48,7 @@ Vim keys and conventional keys work at the same time. Counts apply to both (`10j
 | Move | `h` `j` `k` `l` | arrows |
 | Top / bottom | `gg` / `G` | Ctrl-Home / Ctrl-End |
 | Line start / end | `0` `^` `$` | Home / End |
-| Page | `Ctrl-f` / `Ctrl-b` | PageDown / PageUp |
+| Page | `Ctrl-f` / `Ctrl-b`, `J` / `K` | PageDown / PageUp, Space (down), Shift+Up / Shift+Down |
 | Half page | `Ctrl-d` / `Ctrl-u` | |
 | Words | `w` `b` `e` | |
 | Next / previous hunk | `]c` / `[c` | |
