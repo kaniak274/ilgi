@@ -11,7 +11,7 @@ A terminal git diff viewer. It shows a file list plus side-by-side old and new p
 
 From a git repository:
 
-```powershell
+```bash
 cargo run
 ```
 
@@ -21,20 +21,20 @@ Quit with `q` or `Esc`.
 
 Help and version (no TUI):
 
-```powershell
+```bash
 cargo run -- --help
 cargo run -- --version
 ```
 
 After a build, you can also run the binary directly:
 
-```powershell
+```bash
 .\target\debug\ilgi.exe
 ```
 
 To install it on your `PATH`:
 
-```powershell
+```bash
 cargo install --path .
 ilgi
 ```
@@ -60,20 +60,32 @@ Vim keys and conventional keys work at the same time. Counts apply to both (`10j
 
 Run everything:
 
-```powershell
+```bash
 cargo test
 ```
 
 Run one test by name (substring match):
 
-```powershell
+```bash
 cargo test no_args_reads_unstaged_working_tree_diff
 ```
 
 Show `println!` / `eprintln!` output:
 
-```powershell
+```bash
 cargo test -- --nocapture
 ```
 
 The git integration test creates a temporary repo and calls `git diff` with no extra arguments. If `git` is not on `PATH`, that test skips instead of failing.
+
+## Lint
+
+```bash
+cargo clippy --all-targets
+```
+
+`--all-targets` covers the binary and tests.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
